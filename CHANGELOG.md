@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Respect timer sender and quote settings, replace restarted timers, and recover partial DBM callback registration.
+
 ## 1.1.1
 - Dropped `/brb` because it is the game's built-in "be right back" emote. Every command now uses `/brboss` (`/brboss 5`, `/brboss 0`, `/brboss pull`, `/brboss test`, `/brboss mute`, `/brboss options`, `/brboss debug`).
 - New store and in-game icon.

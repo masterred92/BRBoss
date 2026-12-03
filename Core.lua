@@ -79,7 +79,8 @@ end
 
 -- force = the /brboss test button: skips the throttle, still never plays in combat or during an encounter.
 function BRB.PlayQuote(kind, force, quote)
-  if not force and not db.enabled then return false, "off" end
+  if not force and (not db.enabled or (kind == "break" and not db.breakQuote)
+    or (kind == "pull" and not db.pullQuote)) then return false, "off" end
   if InCombatLockdown() or inEncounter() then return false, "combat" end
   local now = GetTime()
   if not force and now - lastPlay < db.throttle then return false, "throttled" end
@@ -117,14 +118,14 @@ function BRB.Pending() return pending end
 function BRB.Track(kind, seconds, source, id, sender, guid)
   seconds = tonumber(seconds)
   if not seconds or secret(seconds) then return end
-  if seconds <= 0 then BRB.Cancel(kind) return end
   if kind == "break" and not db.breakQuote then return end
   if kind == "pull" and not db.pullQuote then return end
   if sender and BRB.IsIgnored(sender) then return end
   if db.trustedOnly and (sender or guid) and not BRB.IsTrusted(sender, guid) then return end
+  if seconds <= 0 then BRB.Cancel(kind) return end
   local endsAt = GetTime() + seconds
   for _, e in ipairs(pending) do
-    if e.kind == kind and math.abs(e.endsAt - endsAt) <= DEDUPE_WINDOW then
+    if e.kind == kind and not e.sources[source] and math.abs(e.endsAt - endsAt) <= DEDUPE_WINDOW then
       if id then e.ids[id] = true end
       e.sources[source] = true
       return e
@@ -157,6 +158,7 @@ function BRB.OnDBMTimerStop(_, id)
   for i = #pending, 1, -1 do if pending[i].ids[id] then cancelEntry(i) end end
 end
 
+local dbmCallbacks = {}
 local function hookDBM()
   if BRB.dbmHooked or type(DBM) ~= "table" or type(DBM.RegisterCallback) ~= "function" then return end
   local rev = tonumber(DBM.ReleaseRevision) or 0
@@ -164,8 +166,15 @@ local function hookDBM()
     if not warned.dbm then warned.dbm = true; say("DBM is older than this version supports; update DBM. BigWigs and Blizzard countdowns still work.") end
     return
   end
-  local ok = pcall(DBM.RegisterCallback, DBM, "DBM_TimerBegin", BRB.OnDBMTimerBegin)
-  if ok then pcall(DBM.RegisterCallback, DBM, "DBM_TimerStop", BRB.OnDBMTimerStop); BRB.dbmHooked = true end
+  if not dbmCallbacks.begin then
+    local ok, registered = pcall(DBM.RegisterCallback, DBM, "DBM_TimerBegin", BRB.OnDBMTimerBegin)
+    dbmCallbacks.begin = ok and registered ~= false
+  end
+  if not dbmCallbacks.stop then
+    local ok, registered = pcall(DBM.RegisterCallback, DBM, "DBM_TimerStop", BRB.OnDBMTimerStop)
+    dbmCallbacks.stop = ok and registered ~= false
+  end
+  BRB.dbmHooked = dbmCallbacks.begin and dbmCallbacks.stop
 end
 
 -- Host: BigWigs --------------------------------------------------------------------------------------------------
