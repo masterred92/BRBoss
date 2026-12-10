@@ -1,6 +1,6 @@
 <p align="center"><img src="media/logo.png" alt="BRBoss logo" width="200"></p>
 
-# BRBoss (WoW: Forever) v1.1.2
+# BRBoss (WoW: Forever) v1.1.3
 
 [![MasterRed](https://img.shields.io/badge/MasterRed-Play%20smarter%20%7C%20Know%20more-DB353A?labelColor=141416)](https://github.com/masterred92) ![Independent developer](https://img.shields.io/badge/Independent-Developer-E7E7EA?labelColor=141416)
 
