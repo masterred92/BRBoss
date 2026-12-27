@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.4
+- Supports WoW: Forever 1.60.1 and 1.60.2.
+
 ## 1.1.3
 - KennyShared 2.0.1: settings load safely after going back to an older version of the addon; saved data from a newer version no longer causes a Lua error on login.
 
